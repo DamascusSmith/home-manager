@@ -1,4 +1,4 @@
-{ config, pkgs, username, homeDirectory, oldPkgs, nixgl, ... }:
+{ config, pkgs, lib, username, homeDirectory, oldPkgs, nixgl, ... }:
 let
 	ghostty = config.lib.nixGL.wrap pkgs.ghostty;
 
@@ -50,6 +50,7 @@ in
     oldPkgs.neovim
 		pkgs.tmux
 		pkgs.git
+		pkgs.flatpak
     # # It is sometimes useful to fine-tune packages, for example, by applying
     # # overrides. You can do that directly here, just don't forget the
     # # parentheses. Maybe you want to install Nerd Fonts with a limited number of
@@ -88,18 +89,19 @@ in
   # Home Manager is pretty good at managing dotfiles. The primary way to manage
   # plain files is through 'home.file'.
   home.file = {
-		"foo.txt".text = "bar";
-		"example.config".source = ./config.txt;
 		".config/ghostty/config.ghostty".source = ./config/config.ghostty;
 		".config/nvim" = {
 			source = ./config/nvim;
 			recursive = true;
 		};
+		
+		".config/bash/bashrc".source =
+    config.lib.file.mkOutOfStoreSymlink
+      "${config.home.homeDirectory}/nix-home/config/bash/bashrc";
 
-    # # Building this configuration will create a copy of 'dotfiles/screenrc' in
-    # # the Nix store. Activating the configuration will then make '~/.screenrc' a
-    # # symlink to the Nix store copy.
-    # ".screenrc".source = dotfiles/screenrc;
+		".bash_aliases".source =
+    config.lib.file.mkOutOfStoreSymlink
+      "${config.home.homeDirectory}/nix-home/config/bash/bash_aliases";
 
     # # You can also set the file content immediately.
     # ".gradle/gradle.properties".text = ''
@@ -125,10 +127,51 @@ in
   #  /etc/profiles/per-user/damascussmith/etc/profile.d/hm-session-vars.sh
   #
   home.sessionVariables = {
-    # EDITOR = "emacs";
+		EDITOR = "nvim";
+		VISUAL = "nvim";
+		NNN_OPTS="H"; # Shows hidden files by default
+
+		#Bitwarden agent auth
+		SSH_AUTH_SOCK="$HOME/.var/app/com.bitwarden.desktop/data/.bitwarden-ssh-agent.sock";
+
+		GCC_COLORS="error=01;31:warning=01;35:note=01;36:caret=01;32:locus=01:quote=01";
   };
+
+	home.sessionPath = [
+		"$HOME/bin"
+		"$HOME/.local/bin"
+		"/opt/nvim-linux-x86_64/bin" #Nvim
+	];
+
 	
 	#Programs
+	programs.bash = {
+		enable = true;
+
+		bashrcExtra = ''
+				source "$HOME/.config/bash/bashrc"
+			'';
+	};
+
+	home.activation.installBitwardenFlatpak =
+			lib.hm.dag.entryAfter [ "writeBoundry" ] ''
+			FLATPAK="${pkgs.flatpak}/bin/flatpak"
+
+			"$FLATPAK" remote-add \
+				--user \
+				--if-not-exists \
+				flathub \
+				https://dl.flathub.org/repo/flathub.flatpakrepo
+
+			if ! "$FLATPAK" info --user com.bitwarden.desktop >/dev/null 2>&1; then
+				"$FLATPAK" install \
+					--user \
+					--noninteractive \
+					flathub \
+					com.bitwarden.desktop
+			fi
+		'';
+
 	programs.tmux = {
 		enable = true;
 		mouse = true;
