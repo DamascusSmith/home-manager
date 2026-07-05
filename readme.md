@@ -17,3 +17,8 @@ home-manager switch --flake .#wikkenden-home
 ```
 
 As ```--impure``` allows nix to read ```"$USER"``` and ```"$HOME"``` so that it will adapt no matter the system for installations/setup
+
+## Bitwarden SSH
+You are going to want to make sure that you update your bitwarden to the newest version, ensure you go into the application under file>settings>app settings>enable ssh agent
+
+It will not work if you do not do that. Also you may have to re-source bash
