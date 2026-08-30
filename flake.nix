@@ -30,6 +30,8 @@
 			oldPkgs = nixpkgs-old.legacyPackages.${system};	
     in
     {
+      packages.${system}.home-manager = home-manager.packages.${system}.default;
+
       homeConfigurations."wikkenden-home" = home-manager.lib.homeManagerConfiguration {
         inherit pkgs;
 

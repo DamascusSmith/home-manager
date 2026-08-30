@@ -128,32 +128,24 @@ get_repo() {
 # Build and activate Home Manager
 
 activate_home_manager() {
-    local activation_package
+    local backup_ext
 
-    log "Building Home Manager profile: ${HM_PROFILE}"
+    log "Activating Home Manager profile: ${HM_PROFILE}"
 
-    # Build the exact Home Manager version pinned by the flake.
-    # --no-link avoids creating a result symlink inside the repository.
-    activation_package="$(
-        nix build \
-						--impure \
-            "${REPO_DIR}#homeConfigurations.${HM_PROFILE}.activationPackage" \
-            --no-link \
-            --print-out-paths
-    )"
+    backup_ext="backup-$(date +%Y%m%d-%H%M%S)"
 
-    if [[ ! -x "${activation_package}/activate" ]]; then
-        die "The Home Manager activation script was not produced."
+    env -u LD_PRELOAD \
+        nix run "${REPO_DIR}#home-manager" -- \
+        -b "$backup_ext" \
+        switch \
+        --impure \
+        --flake "${REPO_DIR}#${HM_PROFILE}"
+
+    if [[ ! -e "${HOME}/.local/state/nix/profiles/home-manager" ]]; then
+        die "Home Manager did not create a valid active generation."
     fi
 
-    log "Activating Home Manager configuration"
-
-		local backup_ext
-		backup_ext="backup-$(date +%Y%m%d-%H%M%S)"
-
-		HOME_MANAGER_BACKUP_EXT="$backup_ext" \
-		env -u LD_PRELOAD \
-		"${activation_package}/activate"
+    log "Home Manager generation activated successfully"
 }
 
 install_bootstrap_dependencies
