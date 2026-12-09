@@ -29,13 +29,12 @@ in
 	home.username = username;
 	home.homeDirectory = homeDirectory;
     
-    lib.mkIf (!isNixOS) {
-		targets.genericLinux.enable = true;
-	
-		targets.genericLinux.nixGL = {
-			packages = nixgl.packages;
-			defaultWrapper = "mesa";
-		};
+    
+	targets.genericLinux.enable = lib.mkIf (!isNixOS) true;
+
+	targets.genericLinux.nixGL = lib.mkIf (!isNixOS) {
+		packages = nixgl.packages;
+		defaultWrapper = "mesa";
 	};
 
 
