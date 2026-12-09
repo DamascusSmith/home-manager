@@ -1,6 +1,9 @@
 { config, pkgs, lib, username, homeDirectory, oldPkgs, nixgl, isNixOS, ... }:
 let
-	ghostty = config.lib.nixGL.wrap pkgs.ghostty;
+	ghostty =
+	  if isNixOS
+	  then pkgs.ghostty
+      else config.lib.nixGL.wrap pkgs.ghostty;
 
 	resurrect = pkgs.tmuxPlugins.resurrect;
 
@@ -25,13 +28,17 @@ in
   # manage.
 	home.username = username;
 	home.homeDirectory = homeDirectory;
-
-	targets.genericLinux.enable = true;
-
-	targets.genericLinux.nixGL = {
-		packages = nixgl.packages;
-		defaultWrapper = "mesa";
+    
+    config = lib.mkIf (!isNixOS) {
+		targets.genericLinux.enable = true;
+	
+		targets.genericLinux.nixGL = {
+			packages = nixgl.packages;
+			defaultWrapper = "mesa";
+		};
 	};
+
+
 
   # This value determines the Home Manager release that your configuration is
   # compatible with. This helps avoid breakage when a new Home Manager release
