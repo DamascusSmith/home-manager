@@ -41,6 +41,7 @@
         # to pass through arguments to home.nix
 				extraSpecialArgs = {
 					inherit username homeDirectory nixgl oldPkgs;
+					isNixOS = false;
 				};
 
         # Specify your home configuration modules here, for example,
