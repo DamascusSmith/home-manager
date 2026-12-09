@@ -103,13 +103,9 @@ in
 			recursive = true;
 		};
 		
-		".config/bash/bashrc".source =
-    config.lib.file.mkOutOfStoreSymlink
-      "${config.home.homeDirectory}/nix-home/config/bash/bashrc";
+		".config/bash/bashrc".source = ./config/bash/bashrc;
 
-		".bash_aliases".source =
-    config.lib.file.mkOutOfStoreSymlink
-      "${config.home.homeDirectory}/nix-home/config/bash/bash_aliases";
+		".bash_aliases".source = ./config/bash/bash_aliases;
 
     # # You can also set the file content immediately.
     # ".gradle/gradle.properties".text = ''
