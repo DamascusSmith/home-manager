@@ -32,6 +32,8 @@
     {
       packages.${system}.home-manager = home-manager.packages.${system}.default;
 
+      homeModules.default = import ./home.nix;
+
       homeConfigurations."wikkenden-home" = home-manager.lib.homeManagerConfiguration {
         inherit pkgs;
 
