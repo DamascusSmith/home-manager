@@ -1,4 +1,4 @@
-{ config, pkgs, lib, username, homeDirectory, oldPkgs, nixgl, ... }:
+{ config, pkgs, lib, username, homeDirectory, oldPkgs, nixgl, isNixOS, ... }:
 let
 	ghostty = config.lib.nixGL.wrap pkgs.ghostty;
 
