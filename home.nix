@@ -29,7 +29,7 @@ in
 	home.username = username;
 	home.homeDirectory = homeDirectory;
     
-    config = lib.mkIf (!isNixOS) {
+    lib.mkIf (!isNixOS) {
 		targets.genericLinux.enable = true;
 	
 		targets.genericLinux.nixGL = {
